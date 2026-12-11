@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://www.kolkatahridam.org/sitemap.xml
+Sitemap: https://kolkatahridam.org.in/sitemap.xml

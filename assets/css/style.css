@@ -48,6 +48,8 @@
 html {
   scroll-behavior: smooth;
   font-size: 16px;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 body {
@@ -55,7 +57,18 @@ body {
   color: var(--text-primary);
   background-color: var(--bg-page);
   line-height: 1.65;
-  overflow-x: hidden;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+main,
+section,
+header,
+footer,
+.top-announcement-bar,
+.main-navbar,
+.page-hero-banner {
+  max-width: 100%;
   overflow-x: clip;
 }
 
@@ -280,8 +293,9 @@ h1, h2, h3, h4, h5, h6 {
 
 .hero-visual-card img {
   width: 100%;
-  height: 420px;
+  height: 460px;
   object-fit: cover;
+  object-position: center 32%;
   transition: transform 0.6s ease;
 }
 
@@ -507,6 +521,7 @@ h1, h2, h3, h4, h5, h6 {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 22%;
   transition: transform 0.55s ease;
 }
 
@@ -520,9 +535,9 @@ h1, h2, h3, h4, h5, h6 {
   background: linear-gradient(
     to top,
     rgba(255, 255, 255, 0.96) 0%,
-    rgba(255, 255, 255, 0.88) 32%,
-    rgba(255, 255, 255, 0.45) 48%,
-    rgba(255, 255, 255, 0) 64%
+    rgba(255, 255, 255, 0.85) 28%,
+    rgba(255, 255, 255, 0.36) 45%,
+    rgba(255, 255, 255, 0) 58%
   );
   display: flex;
   flex-direction: column;
@@ -690,12 +705,15 @@ h1, h2, h3, h4, h5, h6 {
 .csr-id-chip {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
   background: #F8FAFC;
   border: 1px solid #CBD5E1;
   border-radius: 8px;
   padding: 6px 10px;
   font-size: 0.82rem;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .doc-view-btn {
@@ -746,14 +764,38 @@ h1, h2, h3, h4, h5, h6 {
   box-shadow: var(--shadow-sm);
   cursor: pointer;
   transition: var(--transition);
-  height: 250px;
+  aspect-ratio: 4 / 3;
+  background: #F1F5F9;
 }
 
 .gallery-item-card img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 22%;
   transition: transform 0.4s ease;
+}
+
+/* Project Detail Modal Photo Framing (Faces Preserved) */
+.proj-featured-photo-box {
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  background: #F1F5F9;
+}
+
+.proj-extra-photo-box {
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  background: #F1F5F9;
+  overflow: hidden;
+}
+
+.proj-featured-photo-box img,
+.proj-extra-photo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
 }
 
 .gallery-item-card:hover img {
@@ -1024,32 +1066,34 @@ h1, h2, h3, h4, h5, h6 {
 /* Floating Quick Actions */
 .floating-actions {
   position: fixed;
-  bottom: 24px;
-  right: 24px;
+  bottom: 20px;
+  right: 18px;
   z-index: 1020;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
+  max-width: calc(100vw - 24px);
 }
 
 .btn-float {
-  width: 50px;
-  height: 50px;
+  width: 48px;
+  height: 48px;
   border-radius: var(--radius-full);
   box-shadow: var(--shadow-lg);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.35rem;
+  font-size: 1.3rem;
   color: #FFFFFF;
   border: none;
   cursor: pointer;
   transition: var(--transition);
   text-decoration: none;
+  flex-shrink: 0;
 }
 
 .btn-float:hover {
-  transform: scale(1.1);
+  transform: translateY(-2px);
   color: #FFFFFF;
 }
 
@@ -1072,6 +1116,7 @@ h1, h2, h3, h4, h5, h6 {
 /* Toast styling override */
 .toast-container {
   z-index: 1090;
+  max-width: calc(100vw - 16px);
 }
 
 /* Large Certificate Preview Modal (Full-Width Split Stage) */
@@ -1233,5 +1278,29 @@ h1, h2, h3, h4, h5, h6 {
   }
   .donation-box {
     padding: 24px 18px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .navbar-brand img {
+    height: 42px;
+  }
+  .lang-switcher-btn {
+    padding: 4px 10px;
+    font-size: 0.78rem;
+  }
+  .floating-actions {
+    bottom: 14px;
+    right: 12px;
+    gap: 8px;
+  }
+  .btn-float {
+    width: 44px;
+    height: 44px;
+    font-size: 1.2rem;
+  }
+  .csr-id-chip {
+    font-size: 0.76rem;
+    padding: 5px 8px;
   }
 }

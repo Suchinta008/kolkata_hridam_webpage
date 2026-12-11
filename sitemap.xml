@@ -1,40 +1,93 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+        xmlns:xhtml="http://www.w3.org/1999/xhtml"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
-    <loc>https://www.kolkatahridam.org/</loc>
-    <xhtml:link rel="alternate" hreflang="en-IN" href="https://www.kolkatahridam.org/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="bn-IN" href="https://www.kolkatahridam.org/?lang=bn"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.kolkatahridam.org/"/>
-    <lastmod>2026-12-11</lastmod>
+    <loc>https://kolkatahridam.org.in/</loc>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://kolkatahridam.org.in/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="bn-IN" href="https://kolkatahridam.org.in/?lang=bn"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kolkatahridam.org.in/"/>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://kolkatahridam.org.in/assets/images/hero-purulia-smile.jpg</image:loc>
+      <image:title>Kolkata Hridam — Community Outreach in Purulia &amp; Kolkata</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://kolkatahridam.org.in/assets/images/cloth-distribution/01-cloth-tiger-kid-cover.jpg</image:loc>
+      <image:title>Kolkata Hridam Cloth Distribution Drive — Purulia</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://kolkatahridam.org.in/assets/images/education/08-edu-outdoor-slate-class.jpg</image:loc>
+      <image:title>Kolkata Hridam Open-Air Pathshala &amp; Prep School Dhaska — Purulia</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://kolkatahridam.org.in/assets/images/water/01-water-aruna-inauguration-cover.jpg</image:loc>
+      <image:title>Kolkata Hridam Aruna Water Project — Dhaska, Purulia</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://kolkatahridam.org.in/assets/images/hygiene/01-sanitary-pads-purulia-banner.jpg</image:loc>
+      <image:title>Kolkata Hridam Sanitary Pad &amp; Hygiene Drive — Matha, Balarampur, Purulia</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://kolkatahridam.org.in/assets/images/farming/01-farming-tomato-harvest-cover.jpg</image:loc>
+      <image:title>Kolkata Hridam Sustainable Farming Support — Purulia</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://kolkatahridam.org.in/assets/images/programs/santhali-academy-cover.jpg</image:loc>
+      <image:title>Kolkata Hridam Football, Archery &amp; Santhali Cultural Academy</image:title>
+    </image:image>
   </url>
   <url>
-    <loc>https://www.kolkatahridam.org/projects.html</loc>
-    <xhtml:link rel="alternate" hreflang="en-IN" href="https://www.kolkatahridam.org/projects.html?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="bn-IN" href="https://www.kolkatahridam.org/projects.html?lang=bn"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.kolkatahridam.org/projects.html"/>
-    <lastmod>2026-12-11</lastmod>
+    <loc>https://kolkatahridam.org.in/projects.html</loc>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://kolkatahridam.org.in/projects.html?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="bn-IN" href="https://kolkatahridam.org.in/projects.html?lang=bn"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kolkatahridam.org.in/projects.html"/>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://kolkatahridam.org.in/assets/images/thalassemia/thalassemia-banner-rally.jpg</image:loc>
+      <image:title>Kolkata Hridam Thalassemia Awareness Campaign Rally</image:title>
+    </image:image>
   </url>
   <url>
-    <loc>https://www.kolkatahridam.org/documents.html</loc>
-    <xhtml:link rel="alternate" hreflang="en-IN" href="https://www.kolkatahridam.org/documents.html?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="bn-IN" href="https://www.kolkatahridam.org/documents.html?lang=bn"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.kolkatahridam.org/documents.html"/>
-    <lastmod>2026-12-11</lastmod>
+    <loc>https://kolkatahridam.org.in/documents.html</loc>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://kolkatahridam.org.in/documents.html?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="bn-IN" href="https://kolkatahridam.org.in/documents.html?lang=bn"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kolkatahridam.org.in/documents.html"/>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://kolkatahridam.org.in/assets/docs/csr1-registration.jpg</image:loc>
+      <image:title>Kolkata Hridam MCA Form CSR-1 Certificate (CSR00002459)</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://kolkatahridam.org.in/assets/docs/80g-approval.jpg</image:loc>
+      <image:title>Kolkata Hridam Income Tax Section 80G Approval</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://kolkatahridam.org.in/assets/docs/12aa-registration.jpg</image:loc>
+      <image:title>Kolkata Hridam Income Tax Section 12AA Order</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://kolkatahridam.org.in/assets/docs/wb-society-registration.jpg</image:loc>
+      <image:title>Kolkata Hridam West Bengal Societies Registration Certificate</image:title>
+    </image:image>
   </url>
   <url>
-    <loc>https://www.kolkatahridam.org/gallery.html</loc>
-    <xhtml:link rel="alternate" hreflang="en-IN" href="https://www.kolkatahridam.org/gallery.html?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="bn-IN" href="https://www.kolkatahridam.org/gallery.html?lang=bn"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.kolkatahridam.org/gallery.html"/>
-    <lastmod>2026-12-11</lastmod>
+    <loc>https://kolkatahridam.org.in/gallery.html</loc>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://kolkatahridam.org.in/gallery.html?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="bn-IN" href="https://kolkatahridam.org.in/gallery.html?lang=bn"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kolkatahridam.org.in/gallery.html"/>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://kolkatahridam.org.in/assets/images/agm/agm-leadership-dais.jpg</image:loc>
+      <image:title>Kolkata Hridam Annual General Meeting — Executive Committee</image:title>
+    </image:image>
   </url>
 </urlset>

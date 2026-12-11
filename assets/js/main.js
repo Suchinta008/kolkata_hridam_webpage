@@ -15,6 +15,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initForms();
   initBackToTop();
   initAOS();
+  initSmartPhotoFraming();
 });
 
 /* ==========================================================================
@@ -36,7 +37,10 @@ const translations = {
 };
 
 function initLanguage() {
-  const savedLang = localStorage.getItem('hridam_lang') || 'en';
+  const urlLang = new URLSearchParams(window.location.search).get('lang');
+  const savedLang = (urlLang === 'en' || urlLang === 'bn')
+    ? urlLang
+    : (localStorage.getItem('hridam_lang') || 'en');
   applyLanguage(savedLang);
 
   const langBtn = document.getElementById('langSwitcherBtn');
@@ -322,7 +326,7 @@ function updateUPIQR() {
     if (mailBtn) {
       const subject = `Major Contribution Inquiry (${amtLabel}) - Kolkata Hridam`;
       const body = `Namaskar Team Kolkata Hridam,\n\nI would like to make a contribution of ${amtLabel} and request direct coordination for formal acknowledgement and 80G receipt.\n\nName:\nPhone:\nCity:`;
-      mailBtn.href = `mailto:contact@kolkatahridam.org?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      mailBtn.href = `mailto:kolkatahridam@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     }
   } else {
     if (highDonationNotice) highDonationNotice.classList.add('d-none');
@@ -399,10 +403,10 @@ function applyGalleryCategoryFilter(filter) {
   });
 
   galleryItems.forEach(item => {
-    if (filter === 'all' || item.getAttribute('data-category') === filter) {
-      item.style.display = 'block';
-    } else {
-      item.style.display = 'none';
+    const isMatch = (filter === 'all' || item.getAttribute('data-category') === filter);
+    item.style.display = isMatch ? 'block' : 'none';
+    if (isMatch && item.hasAttribute('data-aos')) {
+      item.classList.add('aos-init', 'aos-animate');
     }
   });
 
@@ -455,12 +459,16 @@ function collectVisibleGallerySlides() {
     .map(col => col.querySelector('.gallery-item-card'))
     .filter(Boolean);
 
-  return cards.map(card => ({
-    src: card.getAttribute('data-src') || card.querySelector('img')?.src || '',
-    title: card.getAttribute('data-title') || card.querySelector('h6')?.textContent || 'Kolkata Hridam',
-    desc: card.getAttribute('data-desc') || card.querySelector('small')?.textContent || '',
-    category: card.getAttribute('data-badge') || card.querySelector('.badge')?.textContent || ''
-  }));
+  return cards.map(card => {
+    const imgEl = card.querySelector('img');
+    return {
+      src: card.getAttribute('data-src') || (imgEl ? imgEl.getAttribute('src') : '') || imgEl?.src || '',
+      absSrc: imgEl?.src || '',
+      title: card.getAttribute('data-title') || card.querySelector('h6')?.textContent || 'Kolkata Hridam',
+      desc: card.getAttribute('data-desc') || card.querySelector('small')?.textContent || '',
+      category: card.getAttribute('data-badge') || card.querySelector('.badge')?.textContent || ''
+    };
+  });
 }
 
 function renderGallerySlide(index) {
@@ -496,11 +504,20 @@ window.nextGallerySlide = function () {
 
 window.openGalleryModal = function (imgSrc, title, desc) {
   gallerySlides = collectVisibleGallerySlides();
-  let matchedIdx = gallerySlides.findIndex(s => s.src === imgSrc || s.title === title);
+  let matchedIdx = gallerySlides.findIndex(
+    s => s.src === imgSrc || s.absSrc === imgSrc || s.title === title
+  );
 
   if (matchedIdx === -1) {
-    gallerySlides = [{ src: imgSrc, title: title, desc: desc, category: '' }];
+    gallerySlides = [{ src: imgSrc, absSrc: imgSrc, title: title, desc: desc, category: '' }];
     matchedIdx = 0;
+  } else {
+    gallerySlides[matchedIdx] = {
+      ...gallerySlides[matchedIdx],
+      src: imgSrc || gallerySlides[matchedIdx].src,
+      title: title || gallerySlides[matchedIdx].title,
+      desc: desc || gallerySlides[matchedIdx].desc
+    };
   }
 
   renderGallerySlide(matchedIdx);
@@ -663,96 +680,143 @@ const PROJECT_CATALOG = {
   'cloth-distribution': {
     badge: 'CLOTH DISTRIBUTION & WARMTH • SCHEDULE VII (i)',
     badgeClass: 'bg-warning text-dark',
-    title: 'Vastra Daan — Cloth & Winter Warmth Distribution',
-    location: 'Kolkata Footpaths, Slums & Purulia Villages',
-    impact: '4,200+ Families Clothed with New Garments & Thermal Blankets',
-    galleryCategory: 'relief',
-    galleryLabel: 'Relief & Cloth Drives',
+    title: 'Vastra Daan — Cloth Distribution & Rural Warmth Drives',
+    location: 'Dhaska, Madhupur & Baghmundi (Purulia) + Kolkata',
+    impact: '4,200+ Families Clothed with Sarees, Children’s Outfits & Winter Blankets',
+    galleryCategory: 'clothes',
+    galleryLabel: 'Clothes Distribution',
     images: [
-      'assets/images/programs/cloth-distribution.jpg',
-      'https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=800&q=80'
+      'assets/images/cloth-distribution/01-cloth-tiger-kid-cover.jpg',
+      'assets/images/cloth-distribution/02-cloth-dhaska-saree-lineup.jpg'
     ],
-    summary: 'When piercing winter nights sweep across Purulia’s plateau villages and Kolkata’s pavements, a soft blanket or fresh pair of clothes offers more than warmth—it restores priceless human dignity. Kolkata Hridam distributes new sarees, dhotis, warm children’s sweaters, and heavy winter blankets directly to neglected elders, struggling mothers, and barefoot children before festivals and cold waves.',
+    extraImages: [
+      { src: 'assets/images/cloth-distribution/03-cloth-purulia-women-sarees.jpg', caption: 'Festive Sarees for Mothers & Rural Daughters — Purulia' },
+      { src: 'assets/images/cloth-distribution/04-cloth-men-youth-handover.jpg', caption: 'Direct Garment Handover to Men & Village Youth at Dhaska' },
+      { src: 'assets/images/cloth-distribution/05-cloth-volunteers-giving-sarees.jpg', caption: 'Volunteers Gifting Sarees Warmly in Village Courtyard' },
+      { src: 'assets/images/cloth-distribution/06-cloth-garment-sorting-desk.jpg', caption: 'Sorting Children’s Shirts, Denim & Family Wear' },
+      { src: 'assets/images/cloth-distribution/07-cloth-team-yhai-purulia.jpg', caption: 'Kolkata Hridam & Partner Field Volunteers in Purulia' },
+      { src: 'assets/images/cloth-distribution/08-cloth-village-crowd-gather.jpg', caption: 'Rural Families Gathered Beneath Kolkata Hridam Banner' },
+      { src: 'assets/images/cloth-distribution/09-cloth-children-new-dresses.jpg', caption: 'Village Children Celebrating in Fresh Festive Outfits' }
+    ],
+    summary: 'Nothing lights up a village courtyard like a child’s laughter in a brand-new outfit. From Dhaska and Madhupur in Purulia to Kolkata’s pavements, Kolkata Hridam distributes fresh festive sarees, dhotis, colourful children’s wear, and heavy winter blankets directly to elders, struggling mothers, and rural boys and girls—turning hardship into celebration and priceless human dignity.',
     highlights: [
-      'Fresh sarees, dhotis, children’s festive garments, and daily wear distributed year-round with complete respect.',
-      'Late-night and early-morning winter blanket outreach covering vulnerable elderly citizens and rural hamlets.',
-      'School winter sweaters and uniform cloth assistance for underprivileged first-generation learners.'
+      'Direct community distributions in Dhaska & Madhupur (Purulia) delivering fresh sarees, dhotis, and children’s clothes with heartfelt respect.',
+      'Joint volunteer mobilizations ensuring every child receives crisp, well-fitted festive and everyday garments.',
+      'Winter thermal blankets and warm sweaters reaching neglected elders and remote forest-fringe families before cold waves.'
     ]
   },
   'child-education': {
     badge: 'EDUCATION • SCHEDULE VII (ii)',
     badgeClass: 'bg-primary',
-    title: 'Vidya-Setu — Education & Evening Pathshalas',
-    location: 'Bijoygarh (Kolkata) & Purulia Tribal Hamlets',
+    title: 'Vidya-Setu & Prep School Dhaska — Education & Children’s Libraries',
+    location: 'Dhaska & Manito (Purulia) & Bijoygarh (Kolkata)',
     impact: '2,500+ First-Generation Students Empowered',
     galleryCategory: 'education',
     galleryLabel: 'Education',
     images: [
-      'assets/images/programs/education.jpg',
-      'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=800&q=80'
+      'assets/images/education/08-edu-outdoor-slate-class.jpg',
+      'assets/images/education/01-edu-prep-school-dhaska-desk.jpg'
     ],
-    summary: 'Inside humble homes of daily-wage workers and remote farming settlements, young children are often forced to drop out far too early. Through warm Evening Pathshalas and Vidya-Setu study centers, we place bright notebooks, backpacks, caring teachers, and evening nourishment into eager little hands—making sure poverty never extinguishes a child’s dream.',
+    extraImages: [
+      { src: 'assets/images/education/02-edu-childrens-library-banner-1.jpg', caption: 'Village Children’s Library (Shishu Granthagar) Storybook Launch' },
+      { src: 'assets/images/education/04-edu-bamboo-bench-drawing.jpg', caption: 'Creative Drawing & Crayon Workshop on Bamboo Bench' },
+      { src: 'assets/images/education/05-edu-bamboo-library-shelf.jpg', caption: 'Bamboo Library Shelf Stocked with Bengali Storybooks' },
+      { src: 'assets/images/education/06-edu-childrens-library-banner-2.jpg', caption: 'Parents & Children Receiving Storybooks Together' },
+      { src: 'assets/images/education/07-edu-evening-hall-class.jpg', caption: 'Indoor Evening Study Hall & Nourishment Support' },
+      { src: 'assets/images/education/03-edu-village-assembly-trees.jpg', caption: 'Village Community Gathering Under Shade Trees for Library Day' }
+    ],
+    summary: 'Inside humble homes of daily-wage workers and remote farming settlements in Purulia, young children are often forced to drop out far too early. Through open-air Pathshalas, Prep School Dhaska, Village Children’s Libraries, and evening study halls, we place Bengali storybooks, drawing kits, blackboards, backpacks, and caring teachers into eager little hands—making sure poverty never extinguishes a child’s dream.',
     highlights: [
-      'Free remedial evening coaching in Bengali, English, Mathematics, Science, and foundational literacy.',
-      'Annual distribution of school bags, textbooks, notebooks, geometry kits, and examination stationery.',
-      'Dedicated youth mentors nurturing confidence, curiosity, and joyful school attendance.'
+      'Prep School Dhaska & open-air Purulia Pathshalas offering free foundational literacy, numeracy, and drawing workshops.',
+      'Handcrafted Village Children’s Libraries stocked with Bengali classics (Thakurmar Jhuli, Gopal Bhar, Tuntunir Galpo, Vidyasagar & Panchatantra).',
+      'Distribution of textbooks, notebooks, crayon boxes, school bags, and evening nourishment with community mentors.'
     ]
   },
   'water-food': {
-    badge: 'CLEAN WATER & FOOD • SCHEDULE VII (i)',
+    badge: 'WATER CONSERVATION & RELIEF • SCHEDULE VII (i)',
     badgeClass: 'bg-info text-dark',
-    title: 'Drops of Life — Water Purification & Daily Food Relief',
-    location: 'Purulia Drought-Prone Blocks & Kolkata Wards',
-    impact: '30+ Clean Water Points & 15,000+ Nutritious Meals Delivered',
+    title: 'Aruna Water Project & Monit Mohan Smriti Sarobar — Rural Water Relief',
+    location: 'Dhaska, Matha, Balarampur Block (Purulia)',
+    impact: 'Community Drinking Water Stations & Rainwater Reservoir Serving Purulia Villages',
     galleryCategory: 'relief',
     galleryLabel: 'Water & Relief',
     images: [
-      'assets/images/programs/water-food.jpg',
-      'https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?auto=format&fit=crop&w=800&q=80'
+      'assets/images/water/01-water-aruna-inauguration-cover.jpg',
+      'assets/images/water/02-water-aruna-clean-flow.jpg'
     ],
-    summary: 'No mother should have to walk miles under scorching summer heat to carry unsafe water for her family, and no child or elder should fall asleep hungry. In parched villages of Purulia and urban clusters in Kolkata, we restore tube-wells, install safe water purification stations, and share warm cooked meals and wholesome dry ration kits with love.',
+    extraImages: [
+      { src: 'assets/images/water/03-water-aruna-ribbon-cutting.jpg', caption: 'Aruna Water Project Inauguration Ribbon-Cutting — Dhaska, Purulia' },
+      { src: 'assets/images/water/04-water-monit-mohan-board.jpg', caption: 'Monit Mohan Smriti Sarobar — Kolkata Hridam & Rotary Suncity Initiative' },
+      { src: 'assets/images/water/05-water-sarobar-pond-steps.jpg', caption: 'Monit Mohan Smriti Sarobar Filled Rainwater Harvesting Pond & Stone Steps' },
+      { src: 'assets/images/water/06-water-pond-basin-view.jpg', caption: 'Full Village Reservoir Storing Year-Round Water in Purulia' },
+      { src: 'assets/images/water/07-water-excavation-before.jpg', caption: 'Deep Reservoir Basin Excavation Before Monsoon Filling' },
+      { src: 'assets/images/water/08-water-jcb-digging-tank.jpg', caption: 'Excavator & Tractor Reclaiming Rural Water Table in Purulia' }
+    ],
+    summary: 'No mother should have to walk miles under scorching summer heat to fetch safe water for her family. Through the Aruna Water Project in Dhaska (Matha, Balarampur, Purulia) and excavating Monit Mohan Smriti Sarobar rainwater harvesting ponds alongside community nutrition relief, Kolkata Hridam delivers lasting clean water and life-sustaining support across arid villages.',
     highlights: [
-      'Borewell restoration, community water purifiers, and safe drinking water access in Purulia villages.',
-      'Freshly cooked community meal drives and balanced dry ration hampers (rice, lentils, oil, grains).',
-      'Clean hydration and child nutrition packs preventing waterborne illnesses across rural settlements.'
+      'Aruna Water Project (Dhaska, Matha, Balarampur Block, Purulia) bringing clean running water taps directly to tribal hamlets.',
+      'Monit Mohan Smriti Sarobar rainwater harvesting reservoirs engineered with stone steps for village use and farming recharge.',
+      'Community food & nutrition drives supporting rural families alongside safe drinking water infrastructure.'
     ]
   },
   'hygiene-sanitation': {
     badge: 'HYGIENE & DIGNITY • SCHEDULE VII (i & iii)',
     badgeClass: 'bg-danger',
-    title: 'Swachhata & Dignity — Bathrooms, Sanitization & Sanitary Pads',
-    location: 'Rural Schools, Purulia & Kolkata Communities',
-    impact: '40+ Sanitization Drives & 2,400+ Adolescent Girls Reached',
+    title: 'Hygiene, Clean Bathrooms & Sanitary Pads (Matha, Balarampur, Purulia)',
+    location: 'Matha, Balarampur (Purulia) & Kolkata Communities',
+    impact: '4–6 Month Sanitary Pad Packs, Village Bathrooms & Eco Bamboo Cleanliness Drives',
     galleryCategory: 'health',
     galleryLabel: 'Health & Hygiene',
     images: [
-      'assets/images/programs/hygiene-sanitation.jpg',
-      'https://images.unsplash.com/photo-1584515933487-779824d29309?auto=format&fit=crop&w=800&q=80'
+      'assets/images/hygiene/01-sanitary-pads-purulia-banner.jpg',
+      'assets/images/hygiene/02-sanitary-pads-distribution.jpg'
     ],
-    summary: 'True dignity begins when every woman and child has a safe bathroom, clean surroundings, and stigma-free menstrual care. Countless rural girls miss days of schooling simply because sanitary pads and clean restrooms are out of reach. Kolkata Hridam repairs and builds community bathrooms, conducts neighbourhood sanitization drives, and distributes free hygienic sanitary napkins alongside compassionate women-led health education.',
+    extraImages: [
+      { src: 'assets/images/hygiene/03-hygiene-medical-camp.jpg', caption: 'Sanitary Awareness & Medical Camp, Purulia' },
+      { src: 'assets/images/hygiene/04-bathroom-purulia-hills.jpg', caption: 'Completed Village Community Bathroom Unit, Purulia' },
+      { src: 'assets/images/hygiene/05-bathroom-fenced-tanks.jpg', caption: 'Clean Community Bathroom & Dual Water Tanks' },
+      { src: 'assets/images/hygiene/06-bathroom-brick-construction.jpg', caption: 'Community Bathroom Foundation Masonry Construction' },
+      { src: 'assets/images/hygiene/07-bathroom-trench-foundation.jpg', caption: 'Sanitation Foundation & Drainage Trench Setup' },
+      { src: 'assets/images/hygiene/08-bamboo-waste-basket.jpg', caption: 'Eco-Friendly Woven Bamboo Cleanliness Basket' },
+      { src: 'assets/images/hygiene/09-bamboo-baskets-team.jpg', caption: 'Volunteers Carrying Woven Bamboo Waste Baskets' },
+      { src: 'assets/images/hygiene/10-bamboo-basket-weaving.jpg', caption: 'Village Artisans Weaving Bamboo Sanitation Baskets' },
+      { src: 'assets/images/hygiene/11-bamboo-pole-youth.jpg', caption: 'Local Youth Carrying Bamboo Infrastructure Poles' },
+      { src: 'assets/images/hygiene/12-bamboo-pole-volunteer.jpg', caption: 'Field Coordinator Transporting Bamboo Supports' },
+      { src: 'assets/images/hygiene/13-dhaska-child-hygiene-care.jpg', caption: 'Prep School Dhaska — Child Personal & Nail Hygiene Care' }
+    ],
+    summary: 'True dignity begins when every woman and child has a safe bathroom, clean surroundings, and stigma-free menstrual care. In Matha, Balarampur (Purulia) and across underserved clusters, Kolkata Hridam distributes 4–6 month supplies of free sanitary pads alongside medical checkups, constructs clean village community bathrooms with overhead water tanks, installs woven bamboo waste baskets for spotless village lanes, and teaches personal hygiene at rural prep schools.',
     highlights: [
-      'Construction, repair, and cleanliness upkeep of safe community & school bathrooms and handwashing stations.',
-      'Periodic village drainage sanitization, mosquito control, and clean-neighbourhood drives.',
-      'Free monthly sanitary napkin distribution paired with dignified menstrual health awareness workshops.'
+      'Free 4–6 month Sanitary Pad packs & women-led menstrual health workshops (first priority for rural girls & mothers).',
+      'End-to-end construction of community bathrooms equipped with overhead Sintex water storage and fenced soak pits.',
+      'Eco-friendly woven bamboo village dustbin baskets and child personal hygiene drives at Prep School Dhaska.'
     ]
   },
   'farming-plantation': {
     badge: 'GREEN FUTURE • SCHEDULE VII (iv & x)',
     badgeClass: 'bg-success',
-    title: 'Sabuj Prithibi — Sustainable Farming & Tree Plantation',
-    location: 'Purulia Red-Soil Belt & Rural West Bengal',
-    impact: '5,000+ Saplings Planted & Marginal Farmers Supported',
+    title: 'Sabuj Prithibi — Sustainable Farming, Nurseries & Tree Plantation',
+    location: 'Dhaska, Baghmundi & Rural Belt (Purulia)',
+    impact: '1,200+ Kitchen Gardens, Net Nurseries & 5,000+ Fruit/Crop Plots Supported',
     galleryCategory: 'community',
     galleryLabel: 'Farming & Plantation',
     images: [
-      'assets/images/programs/farming-plantation.jpg',
-      'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=800&q=80'
+      'assets/images/farming/01-farming-tomato-harvest-cover.jpg',
+      'assets/images/farming/02-farming-farmer-seed-support.jpg'
     ],
-    summary: 'When barren heat threatens farmland, an entire rural community struggles to survive. By placing climate-resilient seeds, organic kitchen-garden tools, and practical training in the hands of marginal farmers—and uniting village youth for monsoon fruit and shade-tree plantations—we heal bruised soil and grow green self-reliance for decades to come.',
+    extraImages: [
+      { src: 'assets/images/farming/03-farming-brinjal-crop-beds.jpg', caption: 'Irrigated Brinjal Crop Beds in Laterite Soil — Purulia' },
+      { src: 'assets/images/farming/04-farming-paddy-field-inspection.jpg', caption: 'Golden Paddy Field Inspection With Village Farmers' },
+      { src: 'assets/images/farming/05-farming-protected-net-nursery.jpg', caption: 'Insect-Proof Net Nursery Tunnels Protecting Seedlings' },
+      { src: 'assets/images/farming/06-farming-cashew-tree-yield.jpg', caption: 'Cashew Sapling Yield From Purulia Tree Plantation' },
+      { src: 'assets/images/farming/07-farming-saplings-purulia-hills.jpg', caption: 'Young Saplings Thriving Beneath Purulia Hills' },
+      { src: 'assets/images/farming/08-farming-tomato-seedling-rows.jpg', caption: 'Healthy Tomato Seedlings Rooted in Red Soil Rows' },
+      { src: 'assets/images/farming/09-farming-fenced-kitchen-garden.jpg', caption: 'Fenced Kitchen-Garden Sapling Beds & Field Guidance' }
+    ],
+    summary: 'When barren heat threatens farmland in Purulia, an entire village’s livelihood hangs in balance. By providing quality tomato, brinjal, and paddy seeds, protective net seedling tunnels, direct agricultural support, and cashew & fruit-tree saplings, Kolkata Hridam helps marginal farming families turn dry red laterite soil into bountiful harvests and green self-reliance.',
     highlights: [
-      'Drought-resilient vegetable seeds, natural compost training, and backyard kitchen gardens for rural households.',
-      'Community tree plantation drives planting fruit-bearing (mango, guava, jackfruit) and shade-giving native saplings.',
-      'Youth eco-stewardship protecting sapling survival and local water retention.'
+      'Direct farming aid, seed packets, and field guidance enabling bountiful organic tomato, brinjal, and paddy yields.',
+      'Insect-proof poly-net nursery beds protecting fragile vegetable saplings from Purulia pests and heat stress.',
+      'Fenced village kitchen gardens and cashew/fruit tree plantations restoring green cover and soil moisture.'
     ]
   },
   'football-archery-santhali': {
@@ -761,11 +825,21 @@ const PROJECT_CATALOG = {
     title: 'Youth & Heritage Academy — Football, Archery & Santhali Culture',
     location: 'Purulia Grounds & Santhali Village Clusters',
     impact: '350+ Tribal & Rural Youth in Sports, Dhamsa Madol & Santhali Dance',
-    galleryCategory: 'community',
+    galleryCategory: 'sports',
     galleryLabel: 'Sports & Santhali Academy',
     images: [
-      'assets/images/programs/football-archery-santhali.jpg',
-      'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=800&q=80'
+      'assets/images/programs/santhali-academy-cover.jpg',
+      'assets/images/football/01-football-sahay-cup-team.jpg'
+    ],
+    extraImages: [
+      { src: 'assets/images/football/02-football-hridam-huddle.jpg', caption: 'Match Briefing in Official Kolkata Hridam Football Kits' },
+      { src: 'assets/images/football/03-football-academy-jerseys.jpg', caption: 'Purulia Football Academy Squads & Coaches on Ground' },
+      { src: 'assets/images/football/04-football-medal-ceremony.jpg', caption: 'Youth Tournament Medal Ceremony with Organizers' },
+      { src: 'assets/images/football/05-football-hansda-kora-winners.jpg', caption: 'Champion Rural Players Wearing Tournament Medals' },
+      { src: 'assets/images/football/06-football-team-travel-bus.jpg', caption: 'Squad Travelling Together for District Tournament Match' },
+      { src: 'assets/images/archery/archery-purulia-1.jpg', caption: 'Traditional Bamboo-Bow Archery Range Training' },
+      { src: 'assets/images/archery/archery-purulia-2.jpg', caption: 'Grassroots Archery Practice — Drawing Aim on Target' },
+      { src: 'assets/images/archery/archery-purulia-3.jpg', caption: 'Rural Women Archers Training Range, Purulia' }
     ],
     summary: 'Across the red-earth playgrounds of Purulia, young talent beats as strong as traditional drums—waiting only for opportunity and encouragement. Our Football Academy & Archery training camps put proper boots, jerseys, bows, and coached discipline into the hands of rural youth, while our Santhali Cultural Academy preserves ancestral beauty through the resonant heartbeat of Dhamsa, Madol, and traditional Santhali dance.',
     highlights: [
@@ -849,6 +923,25 @@ const PROJECT_CATALOG = {
       'Direct blood component support for pediatric thalassemia warriors and trauma cases.',
       'Community awareness drives promoting regular voluntary blood donation among college youth.'
     ]
+  },
+  'thalassemia-campaign': {
+    badge: 'AWARENESS CAMPAIGN • SCHEDULE VII (i)',
+    badgeClass: 'bg-danger',
+    title: 'Thalassemia Free World — Street Rally, Cyclothon & School Outreach',
+    location: 'Kolkata Avenues, Bijoygarh & Chowhati High School (Rajpur Sonarpur)',
+    impact: '1,000+ Youth Cyclists, Students & Citizens Reached for Pre-Marital Carrier Testing',
+    galleryCategory: 'thalassemia',
+    galleryLabel: 'Thalassemia Campaign',
+    images: [
+      'assets/images/thalassemia/thalassemia-banner-rally.jpg',
+      'assets/images/thalassemia/thalassemia-school-chowhati-1.jpg'
+    ],
+    summary: 'Thalassemia is 99% manageable when supported early and 100% preventable through timely carrier blood screening before marriage. Joining hands with Rotary Club of Calcutta Sun City, community cyclists, and local high schools like Chowhati High School (H.S.), Kolkata Hridam leads street rallies, early-morning bridge runs, and interactive student counselling sessions spreading the message "Thalassemia Mukt Vishwa — Check & Choose Wisely Through Blood Testing."',
+    highlights: [
+      'Grand bicycle cyclothon and dawn awareness runs mobilizing youth, students, and civic partners across Kolkata.',
+      'School and youth counselling dialogues (e.g., Chowhati High School, Rajpur Sonarpur) educating young women and families.',
+      'Multilingual roadside placards, leaflets, campaign jerseys, and follow-up pre-marital HPLC carrier blood test guidance.'
+    ]
   }
 };
 
@@ -863,10 +956,10 @@ function initProjectFilter() {
       btn.classList.add('active');
       const filter = btn.getAttribute('data-project-filter') || btn.getAttribute('data-filter') || 'all';
       projectCols.forEach(col => {
-        if (filter === 'all' || col.getAttribute('data-category') === filter) {
-          col.style.display = 'block';
-        } else {
-          col.style.display = 'none';
+        const isMatch = (filter === 'all' || col.getAttribute('data-category') === filter);
+        col.style.display = isMatch ? 'block' : 'none';
+        if (isMatch && col.hasAttribute('data-aos')) {
+          col.classList.add('aos-init', 'aos-animate');
         }
       });
       if (typeof refreshScrollAnimations === 'function') {
@@ -903,8 +996,42 @@ window.openProjectModal = function (projectId) {
       .map(item => `<li class="mb-1"><i class="bi bi-check-circle-fill text-success me-2"></i>${item}</li>`)
       .join('');
   }
-  if (img1El) img1El.src = proj.images[0] || '';
-  if (img2El) img2El.src = proj.images[1] || proj.images[0] || '';
+  if (img1El) {
+    img1El.src = proj.images[0] || '';
+    applySmartPhotoFraming(img1El);
+  }
+  if (img2El) {
+    img2El.src = proj.images[1] || proj.images[0] || '';
+    applySmartPhotoFraming(img2El);
+  }
+
+  const extraWrap = document.getElementById('projModalExtraWrap');
+  const extraGrid = document.getElementById('projModalExtraGrid');
+  if (extraWrap && extraGrid) {
+    if (Array.isArray(proj.extraImages) && proj.extraImages.length > 0) {
+      extraGrid.innerHTML = proj.extraImages
+        .map(item => {
+          const src = typeof item === 'string' ? item : (item?.src || '');
+          const caption = typeof item === 'string' ? (proj.galleryLabel || 'Field Photo') : (item?.caption || '');
+          return `
+          <div class="col-6 col-md-4">
+            <div class="border rounded-3 overflow-hidden bg-white shadow-sm h-100">
+              <div class="proj-extra-photo-box">
+                <img src="${src}" alt="${caption}" class="proj-extra-photo-img">
+              </div>
+              <div class="p-2 extra-small fw-semibold text-dark">${caption}</div>
+            </div>
+          </div>
+        `;
+        })
+        .join('');
+      extraGrid.querySelectorAll('img').forEach(applySmartPhotoFraming);
+      extraWrap.classList.remove('d-none');
+    } else {
+      extraGrid.innerHTML = '';
+      extraWrap.classList.add('d-none');
+    }
+  }
   if (galleryBtn) {
     galleryBtn.href = `gallery.html?category=${encodeURIComponent(proj.galleryCategory)}`;
     galleryBtn.innerHTML = `<i class="bi bi-images me-2"></i>View More ${proj.galleryLabel} Photos`;
@@ -988,35 +1115,18 @@ function initAOS() {
   document.body.setAttribute('data-aos-duration', '800');
   document.body.setAttribute('data-aos-delay', '0');
 
-  const getLayoutTop = (el) => {
-    let top = 0;
-    let cur = el;
-    while (cur) {
-      top += cur.offsetTop;
-      cur = cur.offsetParent;
-    }
-    return top;
-  };
-
-  let ticking = false;
-
   const updateAnimations = () => {
     ticking = false;
     const navbar = document.querySelector('.main-navbar');
     const navHeight = navbar ? navbar.offsetHeight : 76;
-    const scrollY = window.scrollY || window.pageYOffset || 0;
-    const viewTop = scrollY + navHeight;
-    const viewBottom = scrollY + window.innerHeight;
-    const enterInset = 45;
+    const winH = window.innerHeight || document.documentElement.clientHeight;
 
     aosElements.forEach(el => {
       if (el.offsetParent === null) return;
 
-      const elTop = getLayoutTop(el);
-      const elBottom = elTop + el.offsetHeight;
-
-      const isEntered = elBottom > (viewTop + enterInset) && elTop < (viewBottom - enterInset);
-      const isCompletelyOut = elBottom <= viewTop || elTop >= viewBottom;
+      const rect = el.getBoundingClientRect();
+      const isEntered = rect.bottom > (navHeight + 10) && rect.top < (winH - 10);
+      const isCompletelyOut = rect.bottom <= 0 || rect.top >= winH;
 
       if (isEntered) {
         el.classList.add('aos-animate');
@@ -1043,4 +1153,93 @@ function initAOS() {
   window.addEventListener('scroll', requestUpdate, { passive: true });
   window.addEventListener('resize', requestUpdate, { passive: true });
   window.addEventListener('load', requestUpdate);
+}
+
+/* ==========================================================================
+   10. Smart Face-Preserving Photo Framing (Gallery, Program Cards & Modals)
+   ========================================================================== */
+function applySmartPhotoFraming(img) {
+  if (!img) return;
+
+  const tune = () => {
+    if (!img.naturalWidth || !img.naturalHeight) return;
+    const src = img.getAttribute('src') || img.src || '';
+    const ratio = img.naturalWidth / img.naturalHeight;
+    const isModalPhoto = Boolean(img.closest('.proj-featured-photo-box, .proj-extra-photo-box'));
+    const isGalleryPhoto = Boolean(img.closest('.gallery-item-card'));
+
+    // Reset previous dynamic styles
+    img.style.objectFit = '';
+    img.style.objectPosition = '';
+    img.style.backgroundColor = '';
+
+    // Targeted focal adjustments for scenes with distinct subject heights
+    if (src.includes('thalassemia-crowd-rally')) {
+      if (isModalPhoto) {
+        img.style.objectFit = 'contain';
+        img.style.objectPosition = 'center center';
+      } else {
+        img.style.objectPosition = 'center 68%';
+      }
+      return;
+    }
+
+    if (src.includes('01-edu-prep-school-dhaska-desk')) {
+      img.style.objectPosition = 'center 14%';
+      return;
+    }
+
+    if (src.includes('09-bamboo-baskets-team') || src.includes('09-purulia-palash-bloom')) {
+      img.style.objectPosition = isModalPhoto ? 'center center' : 'center 28%';
+      if (isModalPhoto) img.style.objectFit = 'contain';
+      return;
+    }
+
+    if (src.includes('01-indep-tricolour-hills')) {
+      if (isModalPhoto) {
+        img.style.objectFit = 'contain';
+        img.style.objectPosition = 'center center';
+      } else {
+        img.style.objectPosition = 'center 16%';
+      }
+      return;
+    }
+
+    // Preserve tall portrait subjects without slicing top/bottom faces
+    if (isModalPhoto && ratio < 0.85) {
+      img.style.objectFit = 'contain';
+      img.style.objectPosition = 'center center';
+      return;
+    }
+
+    if (isGalleryPhoto && (ratio < 0.65 || src.includes('02-water-aruna-clean-flow'))) {
+      img.style.objectFit = 'contain';
+      img.style.objectPosition = 'center center';
+      img.style.backgroundColor = '#0F172A';
+      return;
+    }
+
+    // Balanced upper-center bias prevents head slicing without drifting into empty sky/ceilings
+    if (ratio <= 1.15) {
+      img.style.objectPosition = 'center 16%';
+    } else if (ratio <= 1.5) {
+      img.style.objectPosition = 'center 22%';
+    } else {
+      img.style.objectPosition = 'center 25%';
+    }
+  };
+
+  if (img.dataset.smartFramedListener !== '1') {
+    img.dataset.smartFramedListener = '1';
+    img.addEventListener('load', tune);
+  }
+  if (img.complete && img.naturalWidth) {
+    tune();
+  }
+}
+
+function initSmartPhotoFraming() {
+  document
+    .querySelectorAll('.gallery-item-card img, .program-photo-card img')
+    .forEach(applySmartPhotoFraming);
 }
